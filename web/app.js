@@ -3,11 +3,7 @@
    plus a collapsible Group view. */
 
 const MS_DAY = 86400000;
-const PRIO = {
-  U: { label: "Ultra", icon: "🚨" }, H: { label: "High", icon: "🔴" },
-  M: { label: "Med", icon: "🟠" }, L: { label: "Low", icon: "🟡" },
-  D: { label: "Daily", icon: "🟢" }, X: { label: "Misc", icon: "🔵" },
-};
+const PRIO = { U: "Ultra", H: "High", M: "Medium", L: "Low", D: "Daily", X: "Misc" };
 const PRIO_RANK = { U: 5, H: 4, M: 3, L: 2, D: 1, X: 0 };
 function rankOf(code) { return PRIO_RANK[(code === "Misc" ? "X" : (code || "M")).toUpperCase ? (code || "M").toUpperCase() : code] ?? 0; }
 
@@ -162,7 +158,7 @@ function renderSidebar() {
 function taskRow(t) {
   const due = parseDue(t.due);
   const chip = dueChip(due);
-  const p = PRIO[t.priority] || PRIO.M;
+  const priority = PRIO[t.priority] || PRIO.M;
   const warn = (t.skip_count > 0) ? "⚠ " : "";
   const el = document.createElement("div");
   el.className = "task" + (t.done ? " done" : "") + (t.suspended ? " suspended" : "");
@@ -171,18 +167,18 @@ function taskRow(t) {
   const meta = [];
   if (t.group) meta.push(`<span class="chip group">${escapeHtml(t.group)}</span>`);
   if (chip) meta.push(`<span class="chip due${chip.overdue ? " overdue" : ""}">${chip.overdue ? "⚠ " : ""}${chip.text}</span>`);
-  if (t.repeat && t.repeat !== "none") meta.push(`<span class="chip repeat">🔁 ${escapeHtml(t.repeat)}</span>`);
-  if (t.times) meta.push(`<span class="chip">✓ ${t.times}×</span>`);
+  if (t.repeat && t.repeat !== "none") meta.push(`<span class="chip repeat">↻ ${escapeHtml(t.repeat)}</span>`);
+  if (t.times) meta.push(`<span class="chip">✓ ${t.times}</span>`);
 
   el.innerHTML = `
-    <div class="check" title="Toggle done">${t.done ? "✓" : ""}</div>
+    <button class="check" title="Toggle done" aria-label="Complete ${escapeHtml(t.title)}" aria-pressed="${!!t.done}">${t.done ? "✓" : ""}</button>
     <div class="body">
       <div class="title">${warn}${escapeHtml(t.title)}</div>
       ${t.notes ? `<div class="notes">${escapeHtml(t.notes)}</div>` : ""}
       <div class="meta">${meta.join("")}</div>
     </div>
-    <button class="row-menu" title="Actions">⋯</button>
-    <span class="prio-tag" style="background: var(--p-${t.priority})">${p.icon} ${p.label}</span>
+    <span class="prio-tag">${priority}</span>
+    <button class="row-menu" title="Actions" aria-label="Actions for ${escapeHtml(t.title)}">⋯</button>
   `;
   el.querySelector(".check").onclick = (e) => { e.stopPropagation(); toggleDone(t); };
   el.querySelector(".body").onclick = () => openModal(t);
@@ -368,7 +364,7 @@ function render() {
     content.insertAdjacentHTML("beforeend", `<div class="banner" role="alert">Could not load tasks. ${escapeHtml(loadError)} Reload this page to retry.</div>`);
     return;
   }
-  if (!LIVE) content.insertAdjacentHTML("beforeend", `<div class="banner">Static demo with sample data. Changes are not saved. Run the local server to keep your tasks.</div>`);
+  if (!LIVE) content.insertAdjacentHTML("beforeend", `<div class="banner">Sample tasks. Changes are not saved.</div>`);
   else if (showToday) content.insertAdjacentHTML("beforeend", `<div class="banner">Connected to your local data.</div>`);
   if (showToday) renderStats(content);
   if (state.category === "repeating" && !state.group) renderHeatmap(content);
